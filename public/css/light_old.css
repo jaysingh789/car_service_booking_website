@@ -1,0 +1,78 @@
+:root {
+    --logo-primary-color: #270a54;
+    --logo-secondary-color: #270a54;
+
+    --body-color:#ffffff;
+
+    --primary-color: #ffffff ;
+    --secondary-color: #fff;
+    --third-color: #e2e2e2;
+
+
+    --primary-text-color: #270a54;
+    --secondary-text-color: #270a54;
+    --third-text-color: #270a54;
+
+    --input-color :rgb(243 244 246);
+
+  }
+
+body{
+    background-color: var(--body-color) !important;
+}
+
+.text-color-primary{
+    color:var(--primary-text-color) !important;
+}
+
+.text-color-secondary{
+    color:var(--secondary-text-color) !important;
+}
+
+.text-color-third{
+    color :var(--third-text-color) !important;
+}
+
+.bg-color-body{
+    background:var(--body-color) !important;
+}
+
+.bg-color-primary{
+    background:var(--primary-color) !important;
+}
+
+.bg-color-secondary{
+    background:var(--secondary-color) !important;
+}
+
+
+
+.bg-color-input{
+    background:var(--third-color) !important;
+}
+
+.bg-color-third{
+    background:var(--third-color) !important;
+}
+
+.border-color-secondary{
+    border-color:var(--secondary-color) !important;
+}
+
+
+
+/*  */
+
+.text-logo-color-primary{
+    color:var(--logo-primary-color) !important;
+}
+.bg-logo-color-secondary{
+    background:var(--logo-primary-color) !important;
+}
+
+.text-logo-color-secondary{
+    color:var(--logo-secondary-color) !important;
+}
+.bg-logo-color-secondary{
+    background:var(--logo-secondary-color) !important;
+}

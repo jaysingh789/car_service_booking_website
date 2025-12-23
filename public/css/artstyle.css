@@ -1,0 +1,93 @@
+@import url("https://fonts.googleapis.com/css2?family=Geologica:wght@100..900&display=swap");
+
+:root {
+    --primary-color: #000000;
+    --secondary-color: #3e8f73;
+    --third-color: #000000;
+  }
+*{
+    box-sizing: border-box !important;
+    font-family: Geologica, sans-serif !important;
+}
+.ellipse-yellow{
+    background-color: #e7cabc;
+     opacity: .3; 
+    width: 150px;
+    height: 150px;
+    border-radius: 100%;
+    box-shadow: 0 0 100px 100px #e7cabc;
+    position: absolute !important;
+    top: 50px;
+    right: 50px;
+    z-index: -1;
+}
+
+.ellipse-blue{
+    background-color: #b1c8c0;
+    opacity: .3; 
+    width: 150px;
+    height: 150px;
+    border-radius: 100%;
+    box-shadow: 0 0 100px 100px  #b1c8c0;
+    position: absolute !important;
+    top: 50px;
+    left: 50px;
+    z-index: -1;
+}
+
+.ellipse-blue-4{
+    top: auto;
+    left: auto;
+    bottom: 0 !important;
+    right: 0 !important;
+}
+.listingDetails{
+    display: grid;
+}
+
+.text-color-primary{
+    color:#000000 !important;
+}
+
+.text-logo-color-secondary{
+    color:#3e8f73 !important;
+}
+.text-color-third{
+    color :#000000 !important;
+}
+
+.bg-color-primary{
+    background:#000000 !important;
+}
+
+.bg-logo-color-secondary{
+    background:#3e8f73 !important;
+}
+.bg-color-input{
+    background:#FBFAFC !important;
+}
+
+.border-color-secondary{
+    border-color:#3e8f73 !important;
+}
+
+.sidebar .menu-links li:hover{
+    background: #3e8f73 !important;
+    color:white !important;
+}
+.sidebar .menu-links .bg-logo-color-secondary>a{
+    color:white !important;
+}
+
+.sidebar .menu-links li:hover>a{
+    color:white !important;
+}
+
+
+@media screen and (max-width: 640px) {
+    .listingDetails{
+        display: grid;
+        grid-template-columns: 1fr !important;
+    }
+  }
+
