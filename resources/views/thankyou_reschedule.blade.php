@@ -59,6 +59,10 @@
                            class="bg-indigo-600 text-white px-6 py-2 mt-5 rounded-md hover:bg-indigo-700 transition inline-block">
                             Reschedule booking again
                      </a>
+                      <a href="{{ route('booking') }}"
+                           class="bg-green-600 text-white px-6 py-2 mt-5 rounded-md hover:bg-green-700 transition inline-block">
+                             New Booking
+                     </a>
                 </div>
 
               

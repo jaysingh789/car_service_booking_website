@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Mail;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 
 use Carbon\CarbonPeriod;
+use DB;
 
 
 class BookingController extends Controller
@@ -190,7 +191,6 @@ class BookingController extends Controller
             'available' => 0,
         ]);
 
-
         $booking = new Booking();
         $booking->car_model = $request->car_model;
         $booking->car_maker = $request->car_maker;
@@ -206,6 +206,7 @@ class BookingController extends Controller
         $booking->amount = $request->amount;
         $booking->total_time = $request->min_time;
         $booking->notes = $request->notes;
+        $booking->created_by = $request->created_by??'user';
         $booking->status = 'confirmed';
         $booking->save();
 
@@ -213,26 +214,28 @@ class BookingController extends Controller
         // $slot->available = 0;
         // $slot->save();
 
-         try {
-                $whasapp = new WhatsappApiController();
-                $whasapp->sendWhatsAppConfirmation($booking);
+        try {
+            // $whasapp = new WhatsappApiController();
+            // $whasapp->sendWhatsAppConfirmation($booking);
 
+            if ($booking->email) {
 
-            Mail::send('emails.booking_confirm', [
-                'customer_name' => $booking->full_name,
-                'booking_id' => $booking->id,
-                'car_model' => $booking->car_maker . '/' . $booking->car_model,
-                'service_name' => $booking->services,
-                'date_time' => $booking->booking_day . ' ' . $booking->booking_time,
-                'reschedule_link' => route('booking.reschedule', $booking->id),
-                'cancel_link' => route('booking.cancel', $booking->id),
-            ], function ($message) use ($booking) {
-                $message->to($booking->email)
-                    ->subject('Booking Confirmed – KeePer LABO Singapore');
-            });
-            } catch (\Throwable $th) {
-                //throw $th;
+                Mail::send('emails.booking_confirm', [
+                    'customer_name' => $booking->full_name,
+                    'booking_id' => $booking->id,
+                    'car_model' => $booking->car_maker . '/' . $booking->car_model,
+                    'service_name' => $booking->services,
+                    'date_time' => $booking->booking_day . ' ' . $booking->booking_time,
+                    'reschedule_link' => route('booking.reschedule', $booking->id),
+                    'cancel_link' => route('booking.cancel', $booking->id),
+                ], function ($message) use ($booking) {
+                    $message->to($booking->email)
+                        ->subject('Booking Confirmed – KeePer LABO Singapore');
+                });
             }
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
 
 
 
@@ -271,7 +274,7 @@ class BookingController extends Controller
         return view('thankyou', compact('booking', 'history'));
     }
 
-        public function thankyouReschedule($booking_id)
+    public function thankyouReschedule($booking_id)
     {
         $booking = Booking::findOrFail($booking_id);
         $history = Booking::where('car_number', $booking->car_number)
@@ -298,7 +301,7 @@ class BookingController extends Controller
         // free up the time slot
         $slot = BookingTimeSlot::find($booking->booking_time_slot_id);
         if ($slot) {
-           $slot->delete();
+            $slot->delete();
         }
 
 
@@ -343,7 +346,7 @@ class BookingController extends Controller
                 return $item->date->toDateString();
             });
 
-            
+
 
         return view('reschedule_booking', compact('booking', 'calendarDays', 'days', 'month', 'year'));
     }
@@ -358,10 +361,10 @@ class BookingController extends Controller
         ]);
 
 
-     
+
 
         $booking = Booking::findOrFail($request->booking_id);
-        
+
         $day = BookingDay::where('date', $request->selected_day)->first();
         // Free up old slot
         $oldSlot = BookingTimeSlot::find($booking->booking_time_slot_id);
@@ -385,33 +388,34 @@ class BookingController extends Controller
         // Update booking
         $booking->booking_day = $request->selected_day;
         $booking->booking_time = $request->selected_time;
-        $booking->booking_time_slot_id = $oldSlot->id??null;
+        $booking->booking_time_slot_id = $oldSlot->id ?? null;
         $booking->status = 'confirmed'; // reset status to pending
         $booking->save();
 
         try {
-          $whasapp = new WhatsappApiController();
-          $whasapp->sendWhatsAppReschedule($booking);
+            // $whasapp = new WhatsappApiController();
+            // $whasapp->sendWhatsAppReschedule($booking);
 
-
-        Mail::send('emails.booking_reschedule', [
-            'customer_name' => $booking->full_name,
-            'booking_id' => $booking->id,
-            'car_model' => $booking->car_maker . '/' . $booking->car_model,
-            'service_name' => $booking->services,
-            'date_time' => $booking->booking_day . ' ' . $booking->booking_time,
-            'reschedule_link' => route('booking.reschedule', $booking->id),
-            'cancel_link' => route('booking.cancel', $booking->id),
-        ], function ($message) use ($booking) {
-            $message->to($booking->email)
-                ->subject('Booking Rescheduled – KeePer LABO Singapore');
-        });
+            if ($booking->email) {
+                Mail::send('emails.booking_reschedule', [
+                    'customer_name' => $booking->full_name,
+                    'booking_id' => $booking->id,
+                    'car_model' => $booking->car_maker . '/' . $booking->car_model,
+                    'service_name' => $booking->services,
+                    'date_time' => $booking->booking_day . ' ' . $booking->booking_time,
+                    'reschedule_link' => route('booking.reschedule', $booking->id),
+                    'cancel_link' => route('booking.cancel', $booking->id),
+                ], function ($message) use ($booking) {
+                    $message->to($booking->email)
+                        ->subject('Booking Rescheduled – KeePer LABO Singapore');
+                });
+            }
         } catch (\Throwable $th) {
             //throw $th;
         }
 
 
-         return redirect()->route('booking.thankyou.reschedule', $booking->id)->with('success', 'Booking rescheduled!');
+        return redirect()->route('booking.thankyou.reschedule', $booking->id)->with('success', 'Booking rescheduled!');
     }
     public function predictSlots(Request $request)
     {
@@ -486,33 +490,231 @@ class BookingController extends Controller
 
 
     public function bookingHistory(Request $request)
-{
+    {
 
 
-    $car_maker = $request->car_maker;
-    $car_model = $request->car_model;
-    $car_number = $request->car_number;
+        $car_maker = $request->car_maker;
+        $car_model = $request->car_model;
+        $car_number = $request->car_number;
 
 
-    // Fetch booking history based on same car_number
-    $history = Booking::where('car_number', $car_number)
-    ->where('car_maker', $car_maker)
-    ->where('car_model', $car_model)
-                ->orderBy('created_at', 'desc')
-                ->get()
-                ->map(function ($b) {
-                    return [
-                        'services' => $b->services,
-                        'date'    => $b->booking_day . ' ' . $b->booking_time,
-                        'amount'  => $b->amount,
-                        'status'  => $b->status,
-                    ];
-                });
+        // Fetch booking history based on same car_number
+        $history = Booking::where('car_number', $car_number)
+            ->where('car_maker', $car_maker)
+            ->where('car_model', $car_model)
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($b) {
+                return [
+                    'services' => $b->services,
+                    'date' => $b->booking_day . ' ' . $b->booking_time,
+                    'amount' => $b->amount,
+                    'status' => $b->status,
+                ];
+            });
 
-    return response()->json([
-        // history
-        'history'     => $history,
-    ]);
-}
+        return response()->json([
+            // history
+            'history' => $history,
+        ]);
+    }
+
+
+    public function import(Request $request)
+    {
+
+
+        $filePath = public_path('booking.csv');
+
+        if (!file_exists($filePath)) {
+            return response()->json(['error' => 'File not found'], 404);
+        }
+
+        $file = fopen($filePath, 'r');
+        do {
+            $header = fgetcsv($file);
+        } while ($header && count(array_filter($header)) === 0);
+
+        /* Remove FIRST empty column */
+        if ($header[0] === '') {
+            array_shift($header);
+        }
+
+        DB::beginTransaction();
+
+        try {
+
+            while (($row = fgetcsv($file)) !== false) {
+
+                // Skip completely empty rows
+                if (count(array_filter($row)) === 0) {
+                    continue;
+                }
+
+                // Remove FIRST empty column (same as header)
+                if ($row[0] === '') {
+                    array_shift($row);
+                }
+
+                // ✅ GUARANTEED SAME COUNT
+                if (count($header) !== count($row)) {
+                    continue; // or log error
+                }
+
+                $data = array_combine($header, $row);
+
+
+                //   $data = array_combine($header, $row);
+
+
+                /* ===============================
+                   1️⃣ HANDLE MULTIPLE SERVICES
+                =============================== */
+
+
+                $serviceNames = explode(',', $data['service_names']);
+
+                $serviceNames = array_map(
+                    fn($name) => strtolower(trim($name)),
+                    $serviceNames
+                );
+
+                $services = Service::whereIn(
+                    DB::raw('LOWER(name)'),
+                    $serviceNames
+                )->get();
+
+                // Skip row if any service is missing
+                if ($services->count() !== count($serviceNames)) {
+                    $serviceIds = [];
+                } else {
+                    $serviceIds = $services->pluck('id')->toArray();
+                }
+
+
+
+                /* ===============================
+                   2️⃣ BOOKING DAY
+                =============================== */
+
+                // $day = BookingDay::firstOrCreate(
+                //     ['date' => $data['selected_day']],
+                //     ['status' => 'green']
+                // );
+
+                /* ===============================
+                   3️⃣ TIME CALCULATION
+                =============================== */
+
+                // $startTime = $data['selected_time'];
+                // $minutes   = (int) $data['min_time'];
+
+                // [$hour, $minute] = explode(':', $startTime);
+
+                // $endTime = Carbon::createFromTime($hour, $minute)
+                //     ->addMinutes($minutes)
+                //     ->format('H:i');
+
+                /* ===============================
+                   4️⃣ SLOT CONFLICT CHECK
+                =============================== */
+
+                // $conflict = BookingTimeSlot::where('booking_day_id', $day->id)
+                //     ->where('slot_number', $data['booking_time_slot'])
+                //     ->where(function ($q) use ($startTime, $endTime) {
+                //         $q->where('start_time', '<=', $endTime)
+                //           ->where('end_time', '>=', $startTime);
+                //     })
+                //     ->exists();
+
+                // if ($conflict) {
+                //     continue;
+                // }
+
+                /* ===============================
+                   5️⃣ CREATE TIME SLOT
+                =============================== */
+
+                // $slot = BookingTimeSlot::create([
+                //     'booking_day_id' => $day->id,
+                //     'slot_number'    => $data['booking_time_slot'],
+                //     'start_time'     => $startTime,
+                //     'end_time'       => $endTime,
+                //     'available'      => 0,
+                // ]);
+
+                /* ===============================
+                   6️⃣ CREATE BOOKING
+                =============================== */
+                $booking = new Booking();
+
+                $booking->car_model = $data['car_model'];
+                $booking->car_maker = $data['car_maker'];
+                $booking->car_number = $data['car_number'];
+                $booking->car_size = $data['car_size'];
+                $booking->full_name = $data['full_name'];
+                $booking->phone = $data['phone'];
+                $booking->email = $data['email'];
+
+                $booking->booking_day = $this->safeDate($data['selected_day'] ?? null);
+                $booking->booking_time = $this->safeTime($data['selected_time'] ?? null);
+
+                $booking->booking_time_slot_id = null; // or $slot->id if created
+
+                // If you are still storing service IDs as CSV string
+                $booking->service_id = implode(',', $serviceIds);
+                $booking->service_names = $data['service_names'] ?? '';
+
+                $booking->amount = $data['amount'] ?? 0;
+                $booking->total_time = $data['min_time'] ?? 0;
+                $booking->notes = $data['notes'] ?? "";
+                $booking->status = 'completed';
+
+                $booking->save();
+
+                /* ===============================
+                   7️⃣ ATTACH SERVICES
+                =============================== */
+
+            }
+
+            DB::commit();
+            fclose($file);
+
+
+
+            return back()->with('success', 'Bookings imported successfully!');
+
+        } catch (\Throwable $e) {
+
+            DB::rollBack();
+            fclose($file);
+
+            dd($e->getMessage());
+
+            return back()->withErrors([
+                'csv_file' => 'Import failed: ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    private function safeDate($value)
+    {
+        try {
+            return Carbon::createFromFormat('Y-m-d', trim($value))->format('Y-m-d');
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    private function safeTime($value)
+    {
+        try {
+            return Carbon::createFromFormat('H:i', trim($value))->format('H:i');
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
 
 }

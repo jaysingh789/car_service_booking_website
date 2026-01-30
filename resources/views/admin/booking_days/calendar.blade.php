@@ -73,6 +73,9 @@
                         </select>
                     </div>
 
+
+                    <a href="{{ route('booking',['created_by' => 'admin']) }}" class="action-button px-2 py-1 rounded-md" target="_blank">
+                        New booking</a>
                     @if ($data)
                         <a href="{{ $data->status == 'green' ? route('admin.calendar.dayoff', ['date' => $date]) : route('admin.calendar.dayopen', ['date' => $date]) }}"
                             class="{{ $data->status == 'green' ? 'bg-red-600' : 'bg-green-600' }} text-white px-3 py-1 rounded">{{ $data->status == 'green' ? 'Make day off' : 'Make day open' }}</a>
@@ -80,6 +83,7 @@
                         <a href="{{ route('admin.calendar.dayopen', ['date' => $date]) }}"
                             class="bg-red-600 text-white px-3 py-1 rounded">Make day off</a>
                     @endif
+                    
                     <button id="openAddSlot" class="bg-gray-600 text-white px-3 py-1 rounded">+ block Slot</button>
                 </div>
             </div>
@@ -141,7 +145,7 @@
                                         $widthPx = max(24, round($dur * $pixelsPerMinute));
 
                                         if (!$slot->available) {
-                                            $barClass = 'bg-red-600 text-white';
+                                            $barClass = 'bg-blue-400 text-white';
                                         }
                                         if ($slot->booking && $slot->booking->status == 'completed') {
                                             $barClass = 'bg-green-200 text-gray-900';
@@ -155,7 +159,8 @@
                                     {{-- {{ (!$slot->available && $slot->booking) ? 'booked' : '' }} --}}
                                     <div class="{{ $slot->booking && $slot->booking->status == 'completed' ? 'booked' : '' }}  slot-bar border border-white  !absolute rounded shadow cursor-move {{ $barClass }} "
                                         data-id="{{ $slot->id }}" data-start="{{ $slot->start_time }}"
-                                        data-end="{{ $slot->end_time }}" data-duration="{{ $dur }}" data-row="{{ $row }}"
+                                        data-end="{{ $slot->end_time }}" data-duration="{{ $dur }}"
+                                        data-row="{{ $row }}"
                                         style="left: {{ $leftPx }}px; top: 12px; height: 60px; width: {{ $widthPx }}px; display:flex; align-items:center; padding:8px;">
                                         <div class="flex-1 text-xs">
                                             <div class="font-semibold truncate">
@@ -190,7 +195,6 @@
 
         <div
             class="bg-white w-full max-w-2xl rounded-xl shadow-2xl overflow-hidden animate-fadeIn max-h-[90vh] overflow-y-scroll">
-
             <!-- HEADER -->
             <div class="bg-red-600 text-white px-6 py-4 flex justify-between items-center">
                 <h2 class="text-xl font-bold">Preview Request</h2>
@@ -199,10 +203,12 @@
 
             <input type="hidden" id="detailsSlotId" value="">
 
-            <div class="flex  justify-center hidden">
-                <button id="jobCompleted" class="bg-green-500 p-2 rounded-lg text-sm text-white mt-1"> Mark job as
-                    completed</button>
-            </div>
+
+
+              <div class="flex justify-center gap-1">
+                        <button type="button" class="bg-red-500 p-2 rounded-md text-sm text-white mt-1 delete-booking"> Delete booking</button>
+                         <a type="button" target="_blank" class="bg-blue-500 p-2 rounded-md text-sm text-white mt-1 reschedule-booking"> Reschedule booking</a>
+               </div>
 
             <!-- BODY -->
             <div id="detailsContent" class="p-6 space-y-4"></div>
@@ -272,8 +278,14 @@
                 <label class="text-lg text-gray-700">Start time: <input id="add_start_time" type="time"
                         value="{{ sprintf('%02d:00', $startHour) }}"
                         class="border-0 px-2 py-2 rounded w-full bg-gray-100 text-sm"></label>
-                <label class="text-lg text-gray-700">Duration (minutes): <input id="add_duration" type="number" value="60"
-                        min="5" step="5" class="border-0 px-2 py-2 rounded w-full bg-gray-100 text-sm"></label>
+                <label class="text-lg text-gray-700">Duration (minutes): <input id="add_duration" type="number"
+                        value="60" min="5" step="5"
+                        class="border-0 px-2 py-2 rounded w-full bg-gray-100 text-sm"></label>
+
+                <label class="text-lg text-gray-700">Note: 
+                    <textarea id="add_note" name="note" type="text"
+                        value=""
+                        class="border-0 px-2 py-2 rounded w-full bg-gray-100 text-sm"></textarea></label>
 
                 <div class="flex gap-2 justify-end">
                     <button class="bg-gray-200 px-3 py-2 rounded"
@@ -307,9 +319,14 @@
                 <label class="text-lg text-gray-700">Start time: <input id="edit_start_time" type="time"
                         value="{{ sprintf('%02d:00', $startHour) }}"
                         class="border-0 px-2 py-2 rounded w-full bg-gray-100 text-sm"></label>
-                <label class="text-lg text-gray-700">Start time: <input id="edit_end_time" type="time"
+                <label class="text-lg text-gray-700">End time: <input id="edit_end_time" type="time"
                         value="{{ sprintf('%02d:00', $startHour) }}"
                         class="border-0 px-2 py-2 rounded w-full bg-gray-100 text-sm"></label>
+
+                         <label class="text-lg text-gray-700">Note: 
+                            <textarea id="edit_note" name="note" type="text"
+                        value=""
+                        class="border-0 px-2 py-2 rounded w-full bg-gray-100 text-sm"></textarea></label>
                 {{-- <label class="text-lg text-gray-700">Status: <select id="edit_slot_status" type="number" value="1"
                         min="1" class="border-0 px-2 py-2 rounded w-full bg-gray-100 text-sm">
                         <option value="1">Available</option>
@@ -328,6 +345,39 @@
         </div>
     </div>
 
+
+
+
+
+    <!-- Delete Confirmation Modal -->
+    <div class="delete-modal fixed inset-0 bg-gray-800 bg-opacity-50 flex justify-center items-center hidden">
+        <div class="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-semibold text-gray-800">Confirm Delete</h3>
+                <button class="text-gray-400 hover:text-gray-600 close-modal">
+                    <i class="fas fa-times"></i> <!-- Close Icon -->
+                </button>
+            </div>
+            <!-- Modal Body -->
+            <div class="mt-4 text-gray-600">
+                <p>Are you sure you want to delete this booking? This action cannot be undone.</p>
+            </div>
+            <!-- Modal Footer -->
+            <div class="mt-6 flex justify-end gap-4">
+                <button class="cancel-btn bg-gray-200 text-gray-800 px-4 py-2 rounded hover:bg-gray-300">
+                    Cancel
+                </button>
+                <form id="delete-form" method="POST" action="" class="inline-block">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="confirm-btn bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+                        Confirm
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 
 
     <style>
@@ -366,7 +416,7 @@
     <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
 
     <script>
-        $(function () {
+        $(function() {
             // config from blade
             const startHour = {{ $startHour }};
             const endHour = {{ $endHour }};
@@ -378,7 +428,7 @@
 
             // draw minute grid ticks in each row for better visual
             function drawGrid() {
-                $('.timeline-row').each(function () {
+                $('.timeline-row').each(function() {
                     let $g = $(this).find('.grid-overlay');
                     $g.empty();
                     // render vertical lines for each snapStep
@@ -399,7 +449,7 @@
             drawGrid();
 
             // When snap changed
-            $('#snapStep').change(function () {
+            $('#snapStep').change(function() {
                 snapStep = parseInt($(this).val());
                 drawGrid();
             });
@@ -433,11 +483,11 @@
                     grid: [1, rowHeight],
                     scroll: true,
 
-                    start: function () {
+                    start: function() {
                         $(this).addClass('dragging');
                     },
 
-                    drag: function (e, ui) {
+                    drag: function(e, ui) {
                         // ONLY clamp horizontally
                         let $bar = $(this);
                         let $timeline = $bar.closest('.timeline-row');
@@ -447,7 +497,7 @@
                         if (ui.position.left > maxLeft) ui.position.left = maxLeft;
                     },
 
-                    stop: function (e, ui) {
+                    stop: function(e, ui) {
 
                         let $bar = $(this);
                         $bar.removeClass('dragging');
@@ -456,7 +506,7 @@
                         let barTop = $bar.offset().top + ($bar.outerHeight() / 2);
                         let rowIndex = null;
 
-                        $('.slot-row').each(function () {
+                        $('.slot-row').each(function() {
                             let top = $(this).offset().top;
                             let bottom = top + $(this).outerHeight();
                             if (barTop >= top && barTop <= bottom) {
@@ -504,7 +554,7 @@
                             start_time: newStart,
                             end_time: newEnd,
                             date: date
-                        }).done(function (res) {
+                        }).done(function(res) {
 
                             if (res.success) {
                                 $bar.data('start', newStart);
@@ -516,7 +566,7 @@
                             } else {
                                 toast(res.error || 'Validation error', 'error');
                             }
-                        }).fail(function (xhr) {
+                        }).fail(function(xhr) {
                             let msg = xhr.responseJSON?.error || 'Slot conflict error';
                             toast(msg, 'error');
                             setTimeout(() => location.reload(), 600);
@@ -532,7 +582,7 @@
 
 
             function makeBarsResizable() {
-                $(".slot-bar").not(".booked").each(function () {
+                $(".slot-bar").not(".booked").each(function() {
                     // ensure the handle is positioned at right (in case inline styles change)
                     $(this).find('.resize-handle').css({
                         right: '0px'
@@ -544,12 +594,12 @@
                         'e': '.resize-handle'
                     }, // resize only from right
                     grid: [pixelsPerMinute * snapStep, 0], // snap width to minutes
-                    start: function (e, ui) {
+                    start: function(e, ui) {
                         $(this).addClass("dragging");
                         // lock cursor to resize while resizing
                         $('body').css('cursor', 'ew-resize');
                     },
-                    resize: function (e, ui) {
+                    resize: function(e, ui) {
                         // Keep the handle at the right edge (so it visually stays under cursor)
                         ui.element.find(".resize-handle").css({
                             right: '0px'
@@ -558,7 +608,7 @@
                         // keep global cursor as resize during action
                         $('body').css('cursor', 'ew-resize');
                     },
-                    stop: function (e, ui) {
+                    stop: function(e, ui) {
                         $(this).removeClass("dragging");
                         // reset cursor
                         $('body').css('cursor', '');
@@ -600,7 +650,7 @@
 
                         // use your existing edit route (editslot)
                         $.post("{{ route('admin.calendar.editslot') }}", payload)
-                            .done(function (res) {
+                            .done(function(res) {
                                 if (res.success) {
                                     toast("Slot updated", "success");
                                     setTimeout(() => location.reload(), 400);
@@ -612,7 +662,7 @@
                                     setTimeout(() => location.reload(), 600);
                                 }
                             })
-                            .fail(function () {
+                            .fail(function() {
                                 toast("Server error", "error");
                                 // consider reloading to ensure data consistency
                             });
@@ -627,22 +677,24 @@
 
 
             // click bar -> details
-            $(document).on('click', '.slot-bar', function (e) {
+            $(document).on('click', '.slot-bar', function(e) {
                 // if ($(e.target).closest('.delete-slot-btn').length) return;
                 let id = $(this).data('id');
 
                 $.get("{{ route('admin.calendar.slot.details') }}", {
-                    id: id
-                })
-                    .done(function (res) {
+                        id: id
+                    })
+                    .done(function(res) {
 
                         if (!res.available && res.booking_id == null) {
+                           
                             // slot empty → open edit modal
                             $('#editSlotModal').removeClass('hidden');
                             $('#edit_slot_row').val(res.slot);
                             $('#edit_start_time').val(res.start_time);
                             $('#edit_end_time').val(res.end_time);
                             $('#edit_slot_id').val(res.id);
+                            $('#edit_note').val(res.admin_note ?? '');
                             $('#delete-slot-btn').data('id', res.id);
                             $('#edit_slot_status').val(res.available);
 
@@ -650,9 +702,21 @@
 
                             return;
                         }
+
+
+                        $('.delete-booking').attr('id', res.booking_id);
+                        var url = "{{ route('booking.reschedule', ':data') }}"
+                            url = url.replace(':data', res.booking_id);
+                        $('.reschedule-booking').attr('href', url);
                         let html = `
                 <!-- BOOKING ID -->
-                <div class="text-lg font-bold">#${res.booking_id}</div>
+
+                   <div class="flex">
+                      <div class="text-lg font-bold">#${res.booking_id}</div>
+                      
+                    </div>
+
+              
 
                 <!-- BASIC INFO -->
                 <div class="space-y-2 flex flex-col gap-21">
@@ -662,6 +726,13 @@
                         <div class="font-semibold text-gray-800 text-sm">Car Details:</div>
                         <div class="font-medium flex items-center gap-1">
                             <span class="text-gray-600">${res.car_maker}/${res.car_model}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-row text-sm gap-2">
+                        <div class="font-semibold text-gray-800 text-sm">Car Number:</div>
+                        <div class="font-medium flex items-center gap-1">
+                            <span class="text-gray-600">${res.car_number}</span>
                         </div>
                     </div>
 
@@ -699,16 +770,33 @@
                     </div>
 
                     <div class="flex flex-row text-sm gap-2">
-                        <div class="font-semibold text-gray-800 text-sm">Booking Time:</div>
-                        <div class="text-gray-600">${res.booking_day} ${res.booking_time}</div>
+                        <div class="font-semibold text-gray-800 text-sm">Booking Day:</div>
+                        <div class="text-gray-600">${res.booking_day}</div>
                     </div>
+
+                     <div class="flex flex-row text-sm gap-2">
+                        <div class="font-semibold text-gray-800 text-sm">Start Time:</div>
+                        <div class="text-gray-600">${res.start_time} </div>
+                    </div>
+
+                      <div class="flex flex-row text-sm gap-2">
+                        <div class="font-semibold text-gray-800 text-sm">End Time:</div>
+                        <div class="text-gray-600">${res.end_time} </div>
+                    </div>
+
+                      <div class="flex flex-row text-sm gap-2">
+                        <div class="font-semibold text-gray-800 text-sm">Note by customer:</div>
+                        <div class="text-gray-600">${res.customer_note??'None'} </div>
+                    </div>
+
+
                 </div>
 
                 <!-- NOTE BOX -->
-                <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg mt-4">
+                <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg mt-6">
                     <div class="text-sm text-gray-700">
-                        <b>Note:</b> You can only edit your booking before submitting. 
-                        You can only cancel your slot during the first 24 hrs.
+                        <b>Note by admin :</b> <textarea  id="admin_note" name="admin_note"  class="w-full mt-2 p-2 border border-blue-200 rounded-lg bg-blue-100 text-sm text-gray-800">${res.admin_note??''}</textarea>
+                        <button id="saveAdminNote" data-booking-id="${res.slot_id}" class="mt-2 px-3 py-1 bg-blue-600 text-white rounded-lg text-sm">Save Note</button>
                     </div>
                 </div>
 
@@ -741,7 +829,6 @@
                             });
                         }
 
-
                         if (res.status === 'completed') {
                             $('#jobCompleted').addClass('cursor-not-allowed').attr('disabled', true)
                                 .html('Job Completed');
@@ -756,8 +843,29 @@
                         $('#detailsModal').removeClass('hidden');
 
 
+                         $('#saveAdminNote').click(function() {
+                let payload = {
+                    _token: '{{ csrf_token() }}',
+                    note : $('#admin_note').val(),
+                    id: $(this).data('booking-id'),
+                };
+
+                $.post("{{ route('admin.calendar.updatenote') }}", payload)
+                    .done(function(res) {
+                        if (res.success) {
+                            toast('Note updated', 'success');
+                            //setTimeout(() => location.reload(), 400);
+                        } else toast(res.error || res.message || 'Failed', 'error');
+                    }).fail(function(xhr) {
+                        let msg = 'Server error';
+                        if (xhr.responseJSON?.error) msg = xhr.responseJSON.error;
+                        toast(msg, 'error');
+                    });
+            });
+
+
                     })
-                    .fail(function () {
+                    .fail(function() {
                         toast('Failed to load details', 'error');
                     });
 
@@ -767,15 +875,15 @@
             });
 
             // click delete
-            $(document).on('click', '#delete-slot-btn', function (e) {
+            $(document).on('click', '#delete-slot-btn', function(e) {
                 e.stopPropagation();
                 if (!confirm('Delete this slot?')) return;
                 let id = $(this).data('id');
                 $.post("{{ route('admin.calendar.deleteslot') }}", {
-                    _token: '{{ csrf_token() }}',
-                    id: id,
-                })
-                    .done(function (res) {
+                        _token: '{{ csrf_token() }}',
+                        id: id,
+                    })
+                    .done(function(res) {
                         if (res.success) {
                             toast('Deleted', 'success');
                             setTimeout(() => location.reload(), 400);
@@ -784,7 +892,7 @@
             });
 
             // clicking empty timeline to add slot (calculate time from click)
-            $(document).on('click', '.timeline-row', function (e) {
+            $(document).on('click', '.timeline-row', function(e) {
                 // if clicked on bar or its children, don't open modal (handled above)
                 if ($(e.target).closest('.slot-bar').length) return;
                 // find clicked position relative to timeline
@@ -808,13 +916,14 @@
             // $('#openAddSlot').click(() => $('#addSlotModal').removeClass('hidden'));
 
             // add slot submit
-            $('#submitAddSlot').click(function () {
+            $('#submitAddSlot').click(function() {
                 let payload = {
                     _token: '{{ csrf_token() }}',
                     date: date,
                     slot: $('#add_slot_row').val(),
                     start_time: $('#add_start_time').val(),
                     duration: parseInt($('#add_duration').val()) || 60,
+                    note: $('#add_note').val(),
                 };
                 // compute end_time
                 let parts = payload.start_time.split(':');
@@ -825,12 +934,12 @@
                 payload.end_time = ('0' + eh).slice(-2) + ':' + ('0' + em).slice(-2);
 
                 $.post("{{ route('admin.calendar.addslot') }}", payload)
-                    .done(function (res) {
+                    .done(function(res) {
                         if (res.success) {
                             toast('Slot added', 'success');
                             setTimeout(() => location.reload(), 400);
                         } else toast(res.error || res.message || 'Failed', 'error');
-                    }).fail(function (xhr) {
+                    }).fail(function(xhr) {
                         let msg = 'Server error';
                         if (xhr.responseJSON?.error) msg = xhr.responseJSON.error;
                         toast(msg, 'error');
@@ -838,7 +947,7 @@
             });
 
 
-            $('#submitEditSlot').click(function () {
+            $('#submitEditSlot').click(function() {
                 let payload = {
                     _token: '{{ csrf_token() }}',
                     date: date,
@@ -846,16 +955,17 @@
                     start_time: $('#edit_start_time').val(),
                     end_time: $('#edit_end_time').val(),
                     status: $('#edit_slot_status').val(),
-                    id: $('#edit_slot_id').val()
+                    id: $('#edit_slot_id').val(),
+                    note : $('#edit_note').val()
                 };
 
                 $.post("{{ route('admin.calendar.editslot') }}", payload)
-                    .done(function (res) {
+                    .done(function(res) {
                         if (res.success) {
                             toast('Slot edited', 'success');
                             setTimeout(() => location.reload(), 400);
                         } else toast(res.error || res.message || 'Failed', 'error');
-                    }).fail(function (xhr) {
+                    }).fail(function(xhr) {
                         let msg = 'Server error';
                         if (xhr.responseJSON?.error) msg = xhr.responseJSON.error;
                         toast(msg, 'error');
@@ -884,7 +994,7 @@
             let createMode = false;
 
             // Click Add Slot → activate drag-create mode
-            $("#openAddSlot").on("click", function () {
+            $("#openAddSlot").on("click", function() {
                 createMode = true;
                 $(this).text("Click & Drag on Grid...");
                 $(this).addClass("bg-blue-600").removeClass("bg-green-600");
@@ -894,7 +1004,7 @@
             });
 
             // Disable mode when clicking anywhere outside
-            $(document).on("click", function (e) {
+            $(document).on("click", function(e) {
                 if (!$(e.target).closest("#openAddSlot").length &&
                     !$(e.target).closest(".timeline-row").length
                 ) {
@@ -904,9 +1014,9 @@
 
             function disableCreateMode() {
                 createMode = false;
-                $("#openAddSlot").text("+ Add Slot")
-                    .removeClass("bg-blue-600")
-                    .addClass("bg-green-600");
+                // $("#openAddSlot").text("+ Add Slot")
+                //     .removeClass("bg-blue-600")
+                //     .addClass("bg-green-600");
 
                 $(".timeline-row").removeClass("ring-2 ring-blue-400");
             }
@@ -917,12 +1027,12 @@
             let creating = false;
             let ghostVisible = false;
 
-            $('#openAddSlot').click(function () {
+            $('#openAddSlot').click(function() {
                 creating = true;
             });
 
             // Show ghost ONLY inside grid
-            $('.timeline-row').on('mouseenter', function () {
+            $('.timeline-row').on('mouseenter', function() {
                 if (!creating) return;
 
                 // Create ghost once
@@ -938,7 +1048,7 @@
             });
 
             // Hide ghost on exit
-            $('.timeline-row').on('mouseleave', function () {
+            $('.timeline-row').on('mouseleave', function() {
                 ghostVisible = false;
                 $('#newSlotGhost').css({
                     top: "-9999px",
@@ -947,7 +1057,7 @@
             });
 
             // Move ghost (ONLY when inside row)
-            $(document).on('mousemove', function (e) {
+            $(document).on('mousemove', function(e) {
                 if (!creating || !ghostVisible) return;
 
                 $('#newSlotGhost').css({
@@ -957,7 +1067,7 @@
             });
 
             // Mouse Drop
-            $(document).on('mouseup', function (e) {
+            $(document).on('mouseup', function(e) {
                 if (!creating) return;
 
                 let $ghost = $('#newSlotGhost');
@@ -976,7 +1086,7 @@
 
                 // detect dropped row
                 let detectedRow = null;
-                $('.slot-row').each(function () {
+                $('.slot-row').each(function() {
                     let offset = $(this).offset();
                     let h = $(this).height();
 
@@ -1019,7 +1129,7 @@
                     start_time: startTime,
                     end_time: endTime,
                     date: date
-                }).done(function (res) {
+                }).done(function(res) {
                     if (res.success) {
                         location.reload();
                     } else {
@@ -1041,7 +1151,7 @@
         // ==========================
         // When admin clicks "Job Completed"
         // ==========================
-        $(document).on("click", "#jobCompleted", function () {
+        $(document).on("click", "#jobCompleted", function() {
 
             let slotId = $("#detailsContent").data("slot-id");
             let bookingId = $("#detailsContent").data("booking-id");
@@ -1052,7 +1162,7 @@
                 data: {
                     slot_id: slotId
                 },
-                success: function (res) {
+                success: function(res) {
 
                     // If slot ends in future → show Tailwind confirm modal
                     if (res.need_confirmation) {
@@ -1068,7 +1178,7 @@
                         completeJobOnly(bookingId);
                     }
                 },
-                error: function () {
+                error: function() {
                     alert("Something went wrong.");
                 }
             });
@@ -1078,7 +1188,7 @@
         // ==========================
         // NO BUTTON (Only complete job)
         // ==========================
-        $("#confirmNo").on("click", function () {
+        $("#confirmNo").on("click", function() {
             $("#confirmModal").addClass("hidden");
             completeJobOnly(confirmBookingId);
         });
@@ -1087,12 +1197,12 @@
         // ==========================
         // YES BUTTON (Complete + create remaining slot)
         // ==========================
-        $("#confirmYes").on("click", function () {
+        $("#confirmYes").on("click", function() {
             $("#confirmModal").addClass("hidden");
             completeJobWithRemaining(confirmSlotId, confirmBookingId);
         });
 
-        $("#confirmClose").on("click", function () {
+        $("#confirmClose").on("click", function() {
             $("#confirmModal").addClass("hidden");
         });
 
@@ -1109,7 +1219,7 @@
                     booking_id: bookingId,
                     _token: "{{ csrf_token() }}"
                 },
-                success: function () {
+                success: function() {
 
                     $.toast('success', {
                         message: 'Job marked as completed',
@@ -1118,7 +1228,7 @@
 
                     setTimeout(() => location.reload(), 400);
                 },
-                error: function () {
+                error: function() {
 
                     $.toast('error', {
                         message: 'Failed to complete booking.',
@@ -1143,14 +1253,14 @@
                     booking_id: bookingId,
                     _token: "{{ csrf_token() }}"
                 },
-                success: function () {
+                success: function() {
                     $.toast('success', {
                         message: 'Job completed & remaining slot created',
                         duration: 4000,
                     });
                     setTimeout(() => location.reload(), 400);
                 },
-                error: function () {
+                error: function() {
 
                     $.toast('error', {
                         message: 'Failed to complete with remaining slot.',
@@ -1165,25 +1275,64 @@
 
 
     <script>
-        $(function () {
+        $(function() {
 
             // Initialize datepicker
             $("#calendarPicker").datepicker({
                 dateFormat: "yy-mm-dd",
-                onSelect: function (dateText) {
+                onSelect: function(dateText) {
                     // Redirect with date parameter
                     window.location.href = "{{ route('admin.calendar') }}" + "?date=" + dateText;
                 }
             });
 
             // Show datepicker when button clicked
-            $("#openDatepicker").click(function () {
+            $("#openDatepicker").click(function() {
                 $("#calendarPicker").datepicker("show");
             });
 
         });
     </script>
 
+
+    <script>
+            // Open the modal when "Delete" button is clicked
+            $('.delete-booking').on('click', function(e) {
+                e.preventDefault();
+                var id = $(this).attr('id');
+                // Update the action attribute of the delete form
+                var url = "{{ route('admin.bookings.destroy', ':data') }}";
+                url = url.replace(':data', id);
+                $('#delete-form').attr('action', url);
+                $('.delete-modal').removeClass('hidden'); // Show modal
+                $('#detailsModal').addClass('hidden');
+            });
+            // Close the modal when "Cancel" or close icon is clicked
+            $('.close-modal, .cancel-btn').on('click', function() {
+                $('.delete-modal').addClass('hidden'); // Hide modal
+            });
+            // Optional: Close modal when clicking outside of the modal content
+            $('.delete-modal').on('click', function(e) {
+                if ($(e.target).is('.delete-modal')) {
+                    $('.delete-modal').addClass('hidden');
+                }
+            });
+    </script>
+
+
+<script>
+    $('#edit_start_time, #edit_end_time').on('click', function () {
+        if (this.showPicker) {
+            this.showPicker();
+        }
+    });
+</script>
+
+<script>
+
+
+    
+</script>
 
 
 

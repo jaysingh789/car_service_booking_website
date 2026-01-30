@@ -45,6 +45,9 @@ Route::get('/booking/get-slots', [BookingController::class, 'getSlots'])->name('
 Route::get('/booking/calendar', [BookingController::class, 'ajaxCalendar'])->name('booking.calendar.ajax');
 Route::get('booking/thankyou/{booking_id}', [BookingController::class, 'thankyou'])->name('booking.thankyou');
 
+//import booking csv
+Route::get('/booking/import', [BookingController::class, 'import'])->name('booking.import');
+
 Route::get('/booking/reschedule/thankyou/{booking_id}', [BookingController::class, 'thankyouReschedule'])->name('booking.thankyou.reschedule');
 
 Route::post('booking/predict-slots', [BookingController::class, 'predictSlots'])->name('predictSlots');
@@ -107,6 +110,7 @@ Route::prefix('admin')->group(function () {
         Route::get('admin/calendar/slot/details', [BookingDayController::class, 'slotDetails'])->name('admin.calendar.slot.details');
         Route::post('admin/calendar/addslot', [BookingDayController::class, 'addSlot'])->name('admin.calendar.addslot');
         Route::post('admin/calendar/editslot', [BookingDayController::class, 'editSlot'])->name('admin.calendar.editslot');
+        Route::post('admin/calendar/updatenote', [BookingDayController::class, 'updateNote'])->name('admin.calendar.updatenote');
         Route::post('admin/calendar/deleteslot', [BookingDayController::class, 'deleteslot'])->name('admin.calendar.deleteslot');
 
          Route::get('admin/calendar/dayoff/{date}', [BookingDayController::class, 'dayOff'])->name('admin.calendar.dayoff');

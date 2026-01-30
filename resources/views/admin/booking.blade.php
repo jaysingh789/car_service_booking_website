@@ -56,9 +56,8 @@
                                 <th class="py-3 px-6 text-start">Name</th>
                                 <th class="py-3 px-6 text-start">Phone</th>
                                 <th class="py-3 px-6 text-start">Email</th>
-                                <th class="py-3 px-6 text-start">Notes</th>
-
-
+                                <th class="py-3 px-6 text-start">Customer Notes</th>
+                                <th class="py-3 px-6 text-start">Admin Notes</th>
                                 <th class="py-3 px-6 text-start">Service</th>
                                 <th class="py-3 px-6 text-start">Status</th>
                                 <th class="py-3 px-6 text-start">Action</th> <!-- Actions column -->
@@ -134,6 +133,41 @@
                                     </td>
 
 
+
+                                      <td class="py-3 px-6 text-start">
+                                
+                                        @if (!empty($booking->timeSlot->note))
+                                            <div class="relative inline-block">
+                                                <!-- Indicator: icon + badge -->
+                                                <button type="button"
+                                                    class="note-toggle flex items-center gap-2 text-sm text-gray-600 hover:text-gray-800 focus:outline-none"
+                                                    data-booking-id="{{ $booking->id }}{{ $booking->timeSlot->id }}" aria-expanded="false"
+                                                    aria-controls="note-{{ $booking->id }}{{ $booking->timeSlot->id }}" title="View note">
+                                                    <i class="fa-regular fa-comment-dots text-lg"></i>
+                                                    <span class="text-xs text-gray-500">View</span>
+                                                </button>
+
+                                                <!-- Hidden note panel (initially hidden) -->
+                                                <div id="note-{{ $booking->id }}{{ $booking->timeSlot->id }}"
+                                                    class="note-panel hidden absolute z-50 mt-2 left-0 w-72 md:w-96 bg-white border rounded-lg shadow-lg p-3 text-sm text-gray-700"
+                                                    role="region" aria-labelledby="note-{{ $booking->id }}{{ $booking->timeSlot->id }}-label">
+                                                    <div class="flex justify-between items-start gap-2">
+                                                        <strong id="note-{{ $booking->id }}{{ $booking->timeSlot->id }}-label"
+                                                            class="text-sm">Note</strong>
+                                                        <button type="button"
+                                                            class="note-close text-gray-400 hover:text-gray-600"
+                                                            aria-label="Close note">
+                                                            <i class="fa-light fa-xmark"></i>
+                                                        </button>
+                                                    </div>
+
+                                                    <p class="mt-2 whitespace-normal break-words">{{ $booking->timeSlot->note }}</p>
+                                                </div>
+                                            </div>
+                                        @else
+                                            <span class="text-gray-300 italic">—</span>
+                                        @endif
+                                    </td>
 
                                     <td class="py-3 px-6 text-start">
                                         {!! $booking->services_list !!}

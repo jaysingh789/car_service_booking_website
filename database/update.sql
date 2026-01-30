@@ -7,3 +7,7 @@ ALTER TABLE `booking_time_slots` CHANGE `start_time` `start_time` TIME NULL DEFA
 
 ALTER TABLE `booking_time_slots` CHANGE `time` `time` TIME NULL DEFAULT NULL;
 
+-- today 
+
+ALTER TABLE `bookings` ADD `created_by` VARCHAR(20) NOT NULL DEFAULT 'user' COMMENT 'user, admin' AFTER `total_time`;
+

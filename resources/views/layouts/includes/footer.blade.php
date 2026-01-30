@@ -9,10 +9,9 @@
                     </div>
                     <p class="font-light text-white mt-4">
                         Book a service.<br />
-                        Powered by <a href="https://www.crylemon.dk" target="_blank" class="hover:underline">CryLemon
-                            ApS</a><br />
-                        Hosted with <a href="https://www.team.blue" target="_blank" class="hover:underline">Team.Blue
-                            Denmark</a><br />
+                        Powered by <a href="https://www.crylemon.dk" target="_blank" class="hover:underline">sgkeeper
+                        </a><br />
+             
                         <a href="/privacy" class="hover:underline">Privacy Policy</a><br />
                         <a href="/terms" class="hover:underline">User Terms</a><br />
                     </p>
@@ -22,10 +21,10 @@
                 <div>
                     <h2 class="mb-2 text-2xl heading font-semibold text-white">Quick Links</h2>
                     <p class="font-light text-white mt-4">
-                        <a href="/register" class="hover:underline">Home</a><br />
-                        <a href="/how-it-works" class="hover:underline">About Us</a><br />
-                        <a href="/find-tutors" class="hover:underline">Contact Us</a><br />
-                        <a href="/become-a-tutor" class="hover:underline">Our Work</a><br />
+                        <a href="https://sgkeeper.com/" class="hover:underline">Home</a><br />
+                        <a href="https://sgkeeper.com/about/" class="hover:underline">About Us</a><br />
+                        <a href="https://sgkeeper.com/contact/" class="hover:underline">Contact Us</a><br />
+                        <a href="https://sgkeeper.com/our-work/" class="hover:underline">Our Work</a><br />
                     </p>
                 </div>
 
@@ -33,10 +32,8 @@
                 <div>
                     <h2 class="mb-2 text-2xl heading font-semibold text-white">Company</h2>
                     <p class="font-light text-white mt-4">
-                        <a href="/about-us" class="hover:underline">Offer</a><br />
-                        <a href="/team" class="hover:underline">News & Events</a><br />
-                        <a href="/careers" class="hover:underline">Blog</a><br />
-                        <a href="/blog" class="hover:underline">SiteMap</a><br />
+                        <a href="https://sgkeeper.com/promotions" class="hover:underline">Offer</a><br />
+                        <a href="https://sgkeeper.com/news-events/" class="hover:underline">News & Events</a><br />
 
                     </p>
                 </div>

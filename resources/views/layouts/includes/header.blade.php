@@ -6,13 +6,14 @@
                     @include('components.logo')
                 </div>
             </div>
-            {{-- <div class="flex">
+            <div class="flex">
+                 
+                   <a href="https://sgkeeper.com/" class="bg-blue-500 text-white px-4 py-2 rounded md:text-base text-xs">Home  </a>
 
-              @if(request()->route()->getName()!='booking.reschedule' && request()->route()->getName()!='booking.cancel')
-                   <br>
-                   <a href="https://sgkeeper.com/" class="bg-red-500 text-white px-4 py-2 rounded md:text-base text-xs">Cancel booking  </a>
-              @endif
-            </div> --}}
+                   @auth('admin')
+                      <a href="{{ route('admin.dashboard') }}" class="ml-2 bg-green-500 text-white px-4 py-2 rounded md:text-base text-xs">Admin Dashboard</a>
+                   @endauth
+            </div>
         </div>
 
     </div>

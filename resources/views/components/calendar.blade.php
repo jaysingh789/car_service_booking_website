@@ -14,7 +14,6 @@
             // if date is less than today, make it red
             $bgClass = $day['full'] < today()->format('Y-m-d') ? 'bg-red-50 opacity-60 pointer-events-none' : $bgClass;
 
-           
         @endphp
 
         <div class="calendar-day border rounded-lg p-3 text-center cursor-pointer {{ $bgClass }}"

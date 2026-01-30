@@ -19,9 +19,12 @@ class Service extends Model
         return $this->belongsTo(ServiceMenu::class);
     }
 
-    //service submenu blog
+    //service submenu blog  
     public function serviceSubmenu()
     {
         return $this->belongsTo(ServiceSubmenu::class);
     }
+
+
+
 }

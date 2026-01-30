@@ -135,7 +135,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 slot_id: '{{ $e->booking_time_slot_id }}',
                 title: '{{ $e->full_name }} ({{ $e->booking_time }}) {{ $e->service_name ?? null }}',
                 start: '{{ $e->date }}',
-                color: '{{ $e->status == "confirmed" ? "#16a34a" : ($e->status == "cancelled" ? "#dc2626" : "#f59e0b") }}'
+                color: '{{ $e->status == "confirmed" ? ($e->created_by=="admin" ? "#A3A300" : "#16a34a") : ($e->status == "cancelled" ? "#dc2626" : "#f59e0b") }}'
             },
             @endforeach
         ]
@@ -187,6 +187,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 </div>
             </div>
 
+              <div class="flex flex-row text-sm gap-2">
+                        <div class="font-semibold text-gray-800 text-sm">Car Number:</div>
+                        <div class="font-medium flex items-center gap-1">
+                            <span class="text-gray-600">${res.car_number}</span>
+                        </div>
+             </div>
+
 
               <div class="flex flex-row text-sm gap-2">
                 <div class="font-semibold text-gray-800 text-sm">Car Size:</div>
@@ -223,13 +230,34 @@ document.addEventListener("DOMContentLoaded", function () {
             </div>
 
             <div class="flex flex-row text-sm gap-2">
-                <div class="font-semibold text-gray-800 text-sm">Booking Time:</div>
-                <div class="text-gray-600">${res.booking_day} ${res.booking_time }</div>
+                        <div class="font-semibold text-gray-800 text-sm">Booking Day:</div>
+                        <div class="text-gray-600">${res.booking_day}</div>
+                    </div>
+
+                     <div class="flex flex-row text-sm gap-2">
+                        <div class="font-semibold text-gray-800 text-sm">Start Time:</div>
+                        <div class="text-gray-600">${res.start_time} </div>
+                    </div>
+
+                      <div class="flex flex-row text-sm gap-2">
+                        <div class="font-semibold text-gray-800 text-sm">End Time:</div>
+                        <div class="text-gray-600">${res.end_time} </div>
+                    </div>
+
+                      <div class="flex flex-row text-sm gap-2">
+                        <div class="font-semibold text-gray-800 text-sm">Note by customer:</div>
+                        <div class="text-gray-600">${res.customer_note??'None'} </div>
             </div>
+
+              <div class="flex flex-row text-sm gap-2">
+                        <div class="font-semibold text-gray-800 text-sm">Note by admin:</div>
+                        <div class="text-gray-600">${res.admin_note??'None'} </div>
+                    </div>
+
         </div>
 
         <!-- NOTE BOX -->
-        <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg mt-4">
+        <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg mt-4 hidden">
             <div class="text-sm text-gray-700">
                 <b>Note:</b> You can only edit your booking before submitting. 
                 You can only cancel your slot during the first 24 hrs.

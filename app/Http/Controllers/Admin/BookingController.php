@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\WhatsappApiController;
 use App\Models\Booking;
 use App\Models\BookingDay;
+use App\Models\BookingTimeSlot;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -63,6 +64,7 @@ class BookingController extends Controller
             'bookings.booking_time_slot_id',
             'bookings.full_name',
             'bookings.status',
+            'bookings.created_by',
             'bookings.service_id'
         )->get();
 
@@ -80,7 +82,10 @@ class BookingController extends Controller
 
     public function destroy(Booking $booking)
     {
+        $time_slot_id = $booking->booking_time_slot_id;
+
         $booking->delete();
+        BookingTimeSlot::where('id', $time_slot_id)->delete()??null;
         return back()->with('success', 'Booking deleted!');
     }
 

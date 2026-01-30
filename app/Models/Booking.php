@@ -35,13 +35,17 @@ class Booking extends Model
 
     public function getServicesListAttribute()
 {
-    if (!$this->service_id) {
+    if (!$this->service_id && !$this->service_names) {
         return '';
     }
 
     $ids = array_filter(explode(',', $this->service_id));
 
     $services = Service::whereIn('id', $ids)->pluck('name')->toArray();
+
+    if (count($services) == 0) {
+       $services = explode(',', $this->service_names);
+    }
 
     $output = [];
 
@@ -51,6 +55,13 @@ class Booking extends Model
 
     return implode('<br>', $output);
 }
+
+//booking_time_slot_id
+    public function timeSlot()
+    {
+        return $this->belongsTo(BookingTimeSlot::class, 'booking_time_slot_id');
+    }
+
 
 
 

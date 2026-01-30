@@ -138,6 +138,7 @@ public function slotDetails(Request $request)
             'end_time'   => $slot->end_time,
             'available'     => $slot->available?1:0,
             'booking_id'=> $booking->id??null,
+            'admin_note'       => $slot->note,
         ]);
     }
 
@@ -164,6 +165,7 @@ public function slotDetails(Request $request)
         'end_time'    => $slot->end_time,
         'available'      => 0,
         'booking'     => $slot->booking,
+        'admin_note'        => $slot->note,
 
         // booking details
         'booking_id'  => $booking->id,
@@ -177,7 +179,7 @@ public function slotDetails(Request $request)
         'services'     => $booking->services,
         'booking_day' => $booking->booking_day,
         'booking_time' => $booking->booking_time,
-        'note'        => $booking->note,
+        'customer_note'        => $booking->notes,
         'status'      => $booking->status,
 
         // history
@@ -191,7 +193,7 @@ public function slotDetails(Request $request)
  */
 public function addSlot(Request $request)
 {
-    $data = $request->only(['date', 'slot', 'start_time', 'end_time', 'duration']);
+    $data = $request->only(['date', 'slot', 'start_time', 'end_time', 'duration','note']);
 
     $validator = Validator::make($data, [
         'date' => 'required|date',
@@ -250,6 +252,7 @@ public function addSlot(Request $request)
         'start_time' => $startTime,
         'end_time' => $endTime,
         'available' => 0,
+        'note' => $request->note ?? '',
     ]);
 
     $this->refreshDayCounts($day);
@@ -261,7 +264,7 @@ public function addSlot(Request $request)
 
 public function editSlot(Request $request)
 {
-    $data = $request->only(['date', 'slot', 'start_time', 'end_time', 'id','status']);
+    $data = $request->only(['date', 'slot', 'start_time', 'end_time', 'id','status','note']);
 
     $validator = Validator::make($data, [
         'date' => 'required|date',
@@ -307,6 +310,7 @@ public function editSlot(Request $request)
     $slot->start_time = $startTime;
     $slot->end_time = $endTime;
     $slot->slot_number = $slotNumber;
+    $slot->note = $data['note']??$slot->note;
     // $slot->available = $data['status']; 
      $slot->available =0 ;
     $slot->save();
@@ -322,10 +326,32 @@ public function editSlot(Request $request)
     return response()->json(['success' => true, 'slot_id' => $slot->id]);
 }
 
+public function updateNote(Request $request)
+{
+    $data = $request->only(['id', 'note']);
 
-/**
- * Delete slot.
- */
+    $validator = Validator::make($data, [
+        'id' => 'required|integer',
+        'note' => 'nullable|string',
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json(['error' => $validator->errors()], 422);
+    }
+
+    $slot = BookingTimeSlot::find($data['id']);
+
+    if (!$slot) {
+        return response()->json(['error' => 'Slot not found'], 404);
+    }
+
+    $slot->note = $data['note'];
+    $slot->save();
+
+    return response()->json(['success' => true]);
+}
+
+
 public function deleteSlot(Request $request)
 {
     $slot = BookingTimeSlot::find($request->id);

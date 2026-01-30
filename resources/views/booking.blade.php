@@ -7,6 +7,12 @@
                 </h2> <br />
                 <form class="rounded-lg bg-card text-card-foreground shadow-sm shadow-[var(--shadow-form)] border-0"
                     action="{{ route('booking.store') }}" method="POST" id="bookingForm">
+                     @auth('admin')
+                    <input type="hidden" name="created_by" value="admin">
+                    @else
+                       <input type="hidden" name="created_by" value="{{ request('created_by')??'user' }}">
+                    @endauth
+                   
                     @csrf
                     <div class="md:p-8 p-4">
                         <div class="flex items-center justify-between mb-4">
@@ -102,7 +108,7 @@
                                             for="email">Email</label>
                                         <input
                                             class=" my-2 form-input !bg-blue-50  border-transparent p-2 rounded-md text-sm md:text-base "
-                                            id="email" name="email" type="email" required placeholder="Enter email">
+                                            id="email" name="email" type="email" {{ request()->created_by=='admin' ? '' : 'required' }} placeholder="Enter email">
                                     </div>
 
                                 </div>
@@ -467,6 +473,24 @@
     </div>
 
 
+    <!-- Submit Loader Overlay -->
+    <div id="submitLoader" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm">
+
+        <div class="bg-white rounded-2xl shadow-xl px-8 py-6 flex flex-col items-center gap-4">
+
+            <!-- Spinner -->
+            <div class="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+
+            <!-- Text -->
+            <p class="text-gray-700 font-medium text-center">
+                Confirming your booking,<br>
+                please wait...
+            </p>
+
+        </div>
+    </div>
+
+
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
 
@@ -630,7 +654,7 @@
                                 // current time in minutes
                                 let now = new Date();
                                 let currentMinutes = now.getHours() * 60 + now.getMinutes();
-                                let todayDate = now.toLocaleDateString('en-CA'); 
+                                let todayDate = now.toLocaleDateString('en-CA');
 
                                 let startTime = s.start_time; // "13:00"
                                 let parts = startTime.split(':');
@@ -962,10 +986,11 @@
                         $('#progressBar').css('transform', 'translateX(' + ((-1) * 33.33) + '%)');
                     } else {
 
-                        if(step==2){
-                              loadSlotDetails($('#car_maker').val(), $('#car_model').val(), $('#car_number').val());
+                        if (step == 2) {
+                            loadSlotDetails($('#car_maker').val(), $('#car_model').val(), $('#car_number')
+                                .val());
                         }
-                        
+
                         $('.step-element-' + step).addClass(
                             'bg-gradient-to-r from-[--third] to-[--second] text-white').removeClass(
                             'bg-color-primary text-color-primary');
@@ -1192,4 +1217,23 @@ function loadSlots() {
                 });
         }
     </script>
+<script>
+    $('#bookingForm').validate({
+        submitHandler: function (form) {
+
+            // Show loader
+            $('#submitLoader')
+                .removeClass('hidden')
+                .addClass('flex');
+
+            // Optional: disable submit button
+            $('#previewSubmitBtn').prop('disabled', true);
+
+            // Submit the form
+            form.submit();
+        }
+    });
+</script>
+
+
 @endsection

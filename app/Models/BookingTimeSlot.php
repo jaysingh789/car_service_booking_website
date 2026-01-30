@@ -15,7 +15,8 @@ class BookingTimeSlot extends Model
         'end_time' ,
         'capacity' ,
         'booked',
-        'available' ];
+        'available',
+        'note'];
 
     protected $casts = [
         'available' => 'boolean',
